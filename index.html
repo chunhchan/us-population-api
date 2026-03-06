@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>US Population Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        p {
+            text-align: center;
+            color: #555;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #1f4e79;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>US Population Data</h1>
+        <p>Population data retrieved from the Data USA API</p>
+
+        <div id="status" class="status">Loading data...</div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Population</th>
+                </tr>
+            </thead>
+            <tbody id="population-table-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        (function () {
+            const apiUrl = "https://api.datausa.io/tesseract/data.jsonrecords?cube=acs_yg_total_population_5&measures=Population&drilldowns=Year";
+            const tableBody = document.getElementById("population-table-body");
+            const status = document.getElementById("status");
+
+            function formatPopulation(number) {
+                return Number(number).toLocaleString();
+            }
+
+            fetch(apiUrl)
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error("Network response was not OK.");
+                    }
+                    return response.json();
+                })
+                .then(function (result) {
+                    const data = result.data;
+
+                    data.sort(function (a, b) {
+                        return Number(a.Year) - Number(b.Year);
+                    });
+
+                    data.forEach(function (item) {
+                        const row = document.createElement("tr");
+
+                        const yearCell = document.createElement("td");
+                        yearCell.textContent = item.Year;
+
+                        const populationCell = document.createElement("td");
+                        populationCell.textContent = formatPopulation(item.Population);
+
+                        row.appendChild(yearCell);
+                        row.appendChild(populationCell);
+                        tableBody.appendChild(row);
+                    });
+
+                    status.textContent = "Data loaded successfully.";
+                })
+                .catch(function (error) {
+                    status.textContent = "Error loading population data.";
+                    status.classList.add("error");
+                    console.error("Fetch error:", error);
+                });
+        })();
+    </script>
+</body>
+
+</html>
